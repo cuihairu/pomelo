@@ -49,7 +49,8 @@ void tty_getline(char *buf, int max) {
     m.type = MSG_TTY_GETLINE;
     sys_send_wait(TID_TTY, &m);           /* order: one line, please */
     sys_recv(&m);                         /* ...and block for the answer */
-    int n = m.arg0 < max - 1 ? m.arg0 : max - 1;
+    int n = ipc_len_clamp(m.arg0);        /* a reply's len is the card's word */
+    if (n > max - 1) n = max - 1;
     memcpy(buf, m.data, n);
     buf[n] = 0;
 }

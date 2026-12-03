@@ -21,6 +21,18 @@ struct msgq {
     int head, count;
 };
 
+/* A reply's length crosses the trust boundary exactly as much as a
+ * request's: ipc_send vets neither the sender nor the fields, so any
+ * task can hand any mailbox a message whose arg claims a length. A
+ * client memcpying a reply clamps first -- the same rule the fs and
+ * net services already apply on their side. Pure, so the unit test
+ * shares the exact rule the clients run. */
+static inline int ipc_len_clamp(int n) {
+    if (n < 0) return 0;
+    if (n > MSG_DATA) return MSG_DATA;
+    return n;
+}
+
 void msgq_reset(struct msgq *q);
 int  ipc_send(int dst, struct msg *m);       /* 0 ok, -1 queue full */
 int  ipc_send_kernel(int dst, struct msg *m); /* same, signed by the kernel */

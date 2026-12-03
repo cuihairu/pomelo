@@ -39,8 +39,9 @@ int fs_read(int ino, int off, char *buf) {
     m.arg1 = off;
     sys_send_wait(TID_FS, &m);
     if (reply_wait(&r) < 0) return FS_REFUSED;
-    memcpy(buf, r.data, r.arg0);
-    return r.arg0;
+    int n = ipc_len_clamp(r.arg0);        /* a reply's len is the server's word */
+    memcpy(buf, r.data, n);
+    return n;
 }
 
 int fs_create(const char *name) {

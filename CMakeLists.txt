@@ -216,6 +216,15 @@ if(POMELO_CAN_LINK_M32)
     target_include_directories(unit-tty-puts PRIVATE ${CMAKE_SOURCE_DIR})
     add_test(NAME unit-tty-puts COMMAND unit-tty-puts)
 
+    # unit-ipc-len: the client-side reply clamp is a header inline, so
+    # no production TU -- it checks the rule the shell and netsh run
+    # before memcpying any reply.
+    add_executable(unit-ipc-len tests/unit/test_ipc_len.c)
+    target_compile_options(unit-ipc-len PRIVATE -m32 -O0 -g -Wall -Wextra)
+    target_link_options(unit-ipc-len PRIVATE -m32)
+    target_include_directories(unit-ipc-len PRIVATE ${CMAKE_SOURCE_DIR})
+    add_test(NAME unit-ipc-len COMMAND unit-ipc-len)
+
     # unit-spawn-cap: the cmd_spawn line-buffer bound is a header inline,
     # so no production TU -- it checks the rule the shell runs.
     add_executable(unit-spawn-cap tests/unit/test_spawn_cap.c)

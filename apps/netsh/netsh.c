@@ -127,7 +127,9 @@ static void handle(struct msg *m) {
             req_open(IP_PROTO_TCP, ECHO_PORT, 0, 0);
             break;
         }
-        req_send(sock, m->data, m->arg0);        /* echo, then listen again */
+        /* echo, then listen again; the recv's len is the net service's
+         * word, and ipc_send vets no sender, so clamp before the copy */
+        req_send(sock, m->data, ipc_len_clamp(m->arg0));
         if (sock != udp_sock) cur_sock = sock;
         arm_recv(sock);
         break;
