@@ -34,6 +34,7 @@ void nic_pump(void);                   /* wait, clear the cause, sweep, eoi */
 void nic_sweep(void);                  /* drain the rx ring into net_rx */
 u32  nic_icr(void);                    /* read (and clear) the cause bits */
 u32  nic_irq(void);                    /* the pci-assigned interrupt line */
+int  rx_len_ok(int len);               /* a slot's worth of frame, or none */
 
 /* arp.c */
 void arp_request(const u8 ip[4]);

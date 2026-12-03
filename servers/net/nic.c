@@ -130,11 +130,20 @@ void nic_tx(const u8 *frame, int len) {
  * (Received frames keep the 4-byte FCS unless RCTL asks otherwise, so
  * rx len is a ceiling, never an exact size; the protocol parsers in
  * arp.c and ip.c trust the header fields instead.) */
+/* A descriptor's len is the card's word, and a card gone wrong can
+ * claim more than the slot's buffer holds; passing such a length up
+ * would read past the buffer into the next slot's bytes. The slot is
+ * the whole truth: a frame longer than RX_BUF is dropped like a runt,
+ * and the parser never sees it. Pure, so the unit test shares the
+ * exact rule nic_sweep runs. */
+int rx_len_ok(int len) { return len >= 0 && len <= RX_BUF; }
+
 /* The rx ring, drained: every descriptor the card has filled goes to
  * net_rx, then the tail is pushed so the card may reuse the slot. */
 void nic_sweep(void) {
     while (rx_ring[rx_head].status & 1) {
-        net_rx(rx_bufs[rx_head], rx_ring[rx_head].len);
+        if (rx_len_ok(rx_ring[rx_head].len))
+            net_rx(rx_bufs[rx_head], rx_ring[rx_head].len);
         rx_ring[rx_head].status = 0;
         rx_head = (rx_head + 1) % RX_DESCS;
         wr(E1000_RDT, (rx_head + RX_DESCS - 1) % RX_DESCS);

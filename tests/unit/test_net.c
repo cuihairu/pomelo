@@ -34,6 +34,15 @@ int main(void) {
     CHECK(net_clamp_send_len(MSG_DATA + 1) == MSG_DATA,
           "send length above MSG_DATA clamped");
 
+    /* a receive descriptor's len is the card's word: a frame longer
+     * than the slot that holds it is dropped like a runt, so the
+     * parser can never read past the buffer into the next slot */
+    CHECK(!rx_len_ok(-1), "negative rx length refused");
+    CHECK(rx_len_ok(0), "zero rx length accepted");
+    CHECK(rx_len_ok(RX_BUF), "a full slot accepted");
+    CHECK(!rx_len_ok(RX_BUF + 1), "one byte past the slot refused");
+    CHECK(!rx_len_ok(0xFFFF), "a card's huge claimed length refused");
+
     /* a runt arp frame is dropped at the ethernet gate */
     u8 f[41]; memset(f, 0, sizeof f);
     f[12] = ETH_ARP >> 8; f[13] = ETH_ARP & 0xff;
