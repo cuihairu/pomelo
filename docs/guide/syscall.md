@@ -165,7 +165,11 @@ void syscall_entry(struct regs *r) {
         return;
     }
     case SYS_MMIO:
-        r->eax = mmio_map(r->ebx);      /* refuses pa below the 16 MiB span */
+        if (!mmio_allowed(r->ebx, irq_line_of(cur))) {
+            r->eax = 0;                     /* no line, or RAM: no window */
+            return;
+        }
+        r->eax = mmio_map(r->ebx);
         return;
     }
     r->eax = -1;                      /* no such number */

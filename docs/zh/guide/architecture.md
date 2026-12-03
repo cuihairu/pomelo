@@ -54,7 +54,7 @@ shell 是 REPL 与客户端层:它有命令表,并为 tty 和 fs 协议提供薄
 
 smoke 与 walkthrough 脚本启动 QEMU,驱动串口、PS/2、鼠标、网络、清屏和重启路径,然后断言日志或 VGA 快照。CI 重跑同一批测试,增加对可宿主链接服务路径的单元测试,并发布文档。运行期配置是调用形状:QEMU 必需,`run` 选择 SLIRP 网络与 e1000 设备,smoke 脚本转发宿主 TCP/UDP 端口;没有配置解析器或 schema 文件。
 
-**文件:** `tools/smoke.sh`, `tools/smoke-ps2.sh`, `tools/smoke-mouse.sh`, `tools/smoke-net.sh`, `tools/smoke-clear.sh`, `tools/smoke-reboot.sh`, `tools/walkthrough.sh`, `tools/nightly-run.sh`, `tests/unit/test_fs.c`, `tests/unit/test_net.c`, `tests/unit/test_mkfs.sh`, `tests/unit/test_irq_guard.c`, `tests/unit/test_mmio_guard.c`, `tests/unit/test_tty_puts.c`, `tests/unit/test_spawn_cap.c`, `tests/unit/test_pdir_free.c`, `tests/unit/test_irq_release.c`, `tests/unit/test_dma.c`, `tests/unit/test_frame_nest.c`, `CMakeLists.txt`, `.github/workflows/*.yml`。
+**文件:** `tools/smoke.sh`, `tools/smoke-ps2.sh`, `tools/smoke-mouse.sh`, `tools/smoke-net.sh`, `tools/smoke-clear.sh`, `tools/smoke-reboot.sh`, `tools/walkthrough.sh`, `tools/nightly-run.sh`, `tests/unit/test_fs.c`, `tests/unit/test_net.c`, `tests/unit/test_mkfs.sh`, `tests/unit/test_irq_guard.c`, `tests/unit/test_mmio_guard.c`, `tests/unit/test_tty_puts.c`, `tests/unit/test_ipc_len.c`, `tests/unit/test_spawn_cap.c`, `tests/unit/test_pdir_free.c`, `tests/unit/test_irq_release.c`, `tests/unit/test_dma.c`, `tests/unit/test_frame_nest.c`, `CMakeLists.txt`, `.github/workflows/*.yml`。
 
 ## 拆分理由
 

@@ -17,7 +17,7 @@ bootloader to install.
 
 ```sh
 cmake -B build && cmake --build build
-ctest --test-dir build          # boots in QEMU: the serial shell, the PS/2 keyboard, the mouse, the network, the screen wipe, the reboot and the walkthrough
+ctest --test-dir build          # boots in QEMU: the serial shell, the PS/2 keyboard, the mouse, the network, the screen wipe, the reboot and the walkthrough; plus 12 host-side unit tests over the same boundary guards
 ```
 
 

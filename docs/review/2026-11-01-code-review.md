@@ -3,6 +3,7 @@
 > 审查范围:全部源码(`find . \( -name '*.c' -o -name '*.h' -o -name '*.S' -o -name '*.ld' \)` 排除 build/,共 4445 行)。
 > 流程:安全静态扫描 → 隐藏 bug 猎捕 → 质量门 → 报告;P0/P1 当场修,一问题一 commit,测试绿;P2/P3 记入 todo。
 > 基线:2026-11-02 复测 `ctest --test-dir build` = 7/7(串口 shell、PS/2 键盘、鼠标、网络、clear、reboot、walkthrough)。
+> 2026-12-04 注:本报告是 2026-11-01 时点存证,其后多轮重构使行号锚漂移(实测:fsrw.c +13、shell.h +28、sock.c −35、syscall.md +29 等,逐条见 docs/review/2026-12-03-adversarial-review.md §② 第 8 条);内容主张经 2026-12-03 只读复审仍全部成立。行号一律以当前文件为准,存证行不回填。
 
 ## 总账
 

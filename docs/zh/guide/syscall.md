@@ -164,7 +164,11 @@ void syscall_entry(struct regs *r) {
         return;
     }
     case SYS_MMIO:
-        r->eax = mmio_map(r->ebx);      /* 拒绝 16 MiB span 以下的 pa */
+        if (!mmio_allowed(r->ebx, irq_line_of(cur))) {
+            r->eax = 0;                     /* 无线,或 RAM:不开窗 */
+            return;
+        }
+        r->eax = mmio_map(r->ebx);
         return;
     }
     r->eax = -1;                      /* 没这个号 */
