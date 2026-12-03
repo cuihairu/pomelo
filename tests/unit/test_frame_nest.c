@@ -74,6 +74,18 @@ int main(void) {
     CHECK(mi.total == 4096 && mi.used == 1 && mi.free == 4095,
           "the snapshot agrees with the bitmap it counted");
 
+    /* A pa past the frames the allocator owns has no slot: the free is
+     * a no-op. Without the gate, unmark would write past used[] into
+     * first_free -- the byte that decides where the next allocation
+     * even starts. */
+    frame_free((16u << 20));               /* the first slot past the map */
+    frame_free(0xFFFFF000u);
+    struct mem_info mo;
+    frame_stats(&mo);
+    CHECK(intr_state == 1, "a refused free never touches the flag");
+    CHECK(mo.used == mi.used && mo.free == mi.free,
+          "an out-of-range free changes nothing");
+
     if (fails) { printf("unit-frame-nest: %d failure(s)\n", fails); return 1; }
     printf("unit-frame-nest: all ok\n");
     return 0;

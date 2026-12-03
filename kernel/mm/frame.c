@@ -49,6 +49,11 @@ void frame_free(u32 pa) {
      * hand the very page to the next frame_alloc while the card repaints
      * it. dma_release gives them back once the line is re-claimed. */
     if (dma_pinned(pa)) return;
+    /* The bitmap has no slot above the frames it owns, and unmarking a
+     * bigger pa would write past used[] into first_free. No caller can
+     * legitimately hold one -- frame_alloc stops at the top -- so a pa
+     * past the frames is a caller bug; drop it on the floor. */
+    if (pa >= FRAME_TOP) return;
     u32 flags = intr_save();
     unmark(pa / 4096);
     if (pa / 4096 < first_free) first_free = pa / 4096;
