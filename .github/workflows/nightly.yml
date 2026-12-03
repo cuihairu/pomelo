@@ -31,6 +31,10 @@ jobs:
     strategy:
       matrix:
         machine: [q35, pc]
+      # One at a time: both legs run the smoke battery, and smoke-net
+      # binds hostfwd ports 2323/2325 -- legs landing on the same
+      # self-hosted runner in parallel would fight over them.
+      max-parallel: 1
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -51,11 +55,17 @@ jobs:
         run: ctest --output-on-failure
 
       - name: boot in qemu and collect evidence
+        # The extra args travel as an env var, not as template text:
+        # ${{ }} is spliced into the shell script before it parses, so
+        # a crafted input would run as code, while "$VAR" expansion is
+        # only split into words -- qemu flags, never commands.
+        env:
+          NIGHTLY_QEMU_EXTRA: ${{ inputs.qemu_extra }}
         run: |
           sh tools/nightly-run.sh qemu-system-x86_64 "${{ matrix.machine }}" \
               build/kernel build/pomelo.img \
               "nightly-output-${{ matrix.machine }}" \
-              ${{ inputs.qemu_extra }}
+              $NIGHTLY_QEMU_EXTRA
 
       - name: upload artifacts
         uses: actions/upload-artifact@v7.0.2
