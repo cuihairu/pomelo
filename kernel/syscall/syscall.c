@@ -153,6 +153,18 @@ void syscall_entry(struct regs *r) {
         return;
     }
     case SYS_MMIO:
+        /* Opening a device window is a driver's act, not a consumer
+         * good: the window is the card's till, and whoever holds it can
+         * aim the card's DMA at any physical page -- the kernel's
+         * included, with no page table in the way. So the same identity
+         * rule SYS_V2P applies on the machine-address side applies here
+         * on the register side: no claimed line, no window. The range
+         * half (mmio_pa_ok) keeps the RAM under the PCI hole out;
+         * mmio_map answers 0, the same refusal a failed map gives. */
+        if (!mmio_allowed(r->ebx, irq_line_of(cur))) {
+            r->eax = 0;
+            return;
+        }
         r->eax = mmio_map(r->ebx);
         return;
     }

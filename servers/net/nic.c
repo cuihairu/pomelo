@@ -180,11 +180,28 @@ void nic_bringup(void) {
         return;
     }
 
+    /* The line comes before anything of the card is touched. The
+     * register window below opens through SYS_MMIO, and the kernel
+     * hands a window only to a task holding a claimed line -- a window
+     * onto a card is a window onto its DMA, and the driver that would
+     * aim that DMA is exactly the one the line names. The claim also
+     * precedes the v2p calls further down, because the kernel stamps
+     * each machine address a driver converts as a frame the card may
+     * still write into -- and only a task that claims a line has a
+     * card to worry about. The card's interrupt mask is not opened
+     * until the enables after the reset, so a stale cause from before
+     * we got here parks on the line and the first ICR read in pump
+     * clears it. */
+    if (sys_irq_enable(irq) < 0) {
+        say("net: irq line refused\n");
+        return;
+    }
+
     /* The card's MMIO block sits near the top of the 32-bit space, far
-     * outside the identity-mapped 16 MB -- only the kernel can put it in
-     * this task's page tables. Map the register window (32 KB covers
-     * every register this driver touches), then take the window's base
-     * as our mmio pointer. */
+     * above this machine's RAM -- only the kernel can put it in this
+     * task's page tables, and only a driver holding a line may ask. Map
+     * the register window (32 KB covers every register this driver
+     * touches), then take the window's base as our mmio pointer. */
     for (u32 p = bar; p < bar + 0x8000; p += 4096)
         if (!sys_mmio(p)) {
             say("net: mmio map failed\n");
@@ -199,17 +216,6 @@ void nic_bringup(void) {
     for (int i = 0; i < 100000; i++)
         if (!(rd(E1000_CTRL) & CTRL_RST))
             break;
-
-    /* Claim the line first, and the reset makes that safe: the global
-     * reset clears the card's interrupt mask, so the line sits open but
-     * idle until the enables below. It must precede the v2p calls,
-     * because the kernel stamps each machine address a driver converts
-     * as a frame the card may still write into -- and only a task that
-     * claims a line has a card to worry about. */
-    if (sys_irq_enable(irq) < 0) {
-        say("net: irq line refused\n");
-        return;
-    }
 
     /* Machine addresses for everything the card will read or write. */
     rx_ring_pa = sys_v2p((u32)rx_ring);

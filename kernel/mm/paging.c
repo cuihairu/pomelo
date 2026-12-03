@@ -55,11 +55,11 @@ u32 v2p(u32 va) {
  * would also want the mapping uncacheable; this machine runs without a
  * cache, which is one cheat the emulator lets us keep.)
  *
- * pa < SPAN is RAM, not device memory: below that line lies the whole
- * identity-mapped kernel world -- its code, data and every page table --
- * and mapping it into the caller would hand ring 3 the keys (the probe's
- * "touch kernel memory and die" would pass if it mapped the page first).
- * Only device memory above the span may cross. */
+ * Everything below RAM_TOP is RAM, not device memory: the identity-mapped
+ * kernel world under the span, then a belt of RAM no allocator touches --
+ * and mapping any of it into the caller would hand ring 3 the keys (the
+ * probe's "touch kernel memory and die" would pass if it mapped the page
+ * first). Only the PCI hole above the RAM may cross. */
 u32 mmio_map(u32 pa) {
     if (!mmio_pa_ok(pa)) return 0;
     u32 va = MMIO_BASE + ((pa >> 12) & 0x3FF) * 4096;
