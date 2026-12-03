@@ -14,8 +14,11 @@
 qemu="$1"; kernel="$2"; img="$3"; out="$4"
 pcap=$(dirname "$out")/net.pcap
 fifo=$(dirname "$out")/smoke.in
-netargs="-netdev user,id=n0,hostfwd=tcp::2323-:2323 -device e1000,netdev=n0
--object filter-dump,id=f0,netdev=n0,file=$pcap"
+# The qemu args go through the positional parameters (dash has no
+# arrays): "$@" keeps each flag one word, so a value with spaces in it
+# survives -- an unquoted variable would split them apart.
+set -- -netdev user,id=n0,hostfwd=tcp::2323-:2323 -device e1000,netdev=n0 \
+       -object filter-dump,id=f0,netdev=n0,file="$pcap"
 trap '' PIPE                          # a dead qemu must not kill the driver
 
 : > "$out"
@@ -26,7 +29,7 @@ mkfifo "$fifo"
 # tests need it, and this one would boot a different machine than they
 # do otherwise.
 timeout 45 "$qemu" -kernel "$kernel" -hda "$img" \
-    -serial stdio -display none -vga std -no-reboot $netargs \
+    -serial stdio -display none -vga std -no-reboot "$@" \
     < "$fifo" > "$out" 2>&1 &
 qpid=$!
 # O_RDWR open never waits on a reader: a qemu that dies before opening the
